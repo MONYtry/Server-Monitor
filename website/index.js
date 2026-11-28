@@ -68,26 +68,21 @@ async function setValues(data) {
     document.getElementById("uptime").textContent = `Uptime Seconds: ${data.uptime}`;
 
     // NETWORK
-    var networkUploadSizeType = "MiB/s";
-    var networkDownloadSizeType = "MiB/s";
-    
-    let uploadSpeed = data.upload_speed;
-    let downloadSpeed = data.download_speed;
+    let uploadSpeed = Number(data.upload_speed);
+    let downloadSpeed = Number(data.download_speed);
 
-    if (uploadSpeed < 1)
-    {
-        uploadSpeed *= 1024;
-        networkUploadSizeType = "kiB/s";
+    function formatSpeed(speed) {
+        if (speed < 1) 
+            return `${(speed * 1024).toFixed(2)} KiB/s`;
+        
+        return `${speed.toFixed(2)} MiB/s`;
     }
 
-    if (downloadSpeed < 1) {
-        downloadSpeed *= 1024;
-        networkDownloadSizeType = "kiB/s";
-    }
+    document.getElementById("upload_speed").textContent = `Upload Speed: ${formatSpeed(uploadSpeed)}`;
 
-    document.getElementById("upload_speed").textContent = `Upload Speed: ${uploadSpeed.toFixed(2)} ${networkUploadSizeType}`;
-    document.getElementById("download_speed").textContent = `Download Speed: ${downloadSpeed.toFixed(2)} ${networkDownloadSizeType}`;
-    
+    document.getElementById("download_speed").textContent = `Download Speed: ${formatSpeed(downloadSpeed)}`;
+
+
     document.getElementById("private_ip").textContent = `Private IP: ${data.private_ip}`;
     document.getElementById("public_ip").textContent = `Public IP ${data.public_ip}`;
     
