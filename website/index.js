@@ -1,6 +1,6 @@
 const monitor = "/monitor";
 const config = "/config";
-const apiBase = "http://127.0.0.1:8000";
+const apiBase = "http://192.168.178.117:8000";
 
 
 let messages = [];
@@ -68,8 +68,26 @@ async function setValues(data) {
     document.getElementById("uptime").textContent = `Uptime Seconds: ${data.uptime}`;
 
     // NETWORK
-    document.getElementById("upload_speed").textContent = `Upload Speed: ${data.upload_speed}MB/s`;
-    document.getElementById("download_speed").textContent = `Download Speed: ${data.download_speed}MB/s`;
+    var networkUploadSizeType = "MiB/s";
+    var networkDownloadSizeType = "MiB/s";
+    
+    let uploadSpeed = data.upload_speed;
+    let downloadSpeed = data.download_speed;
+
+    if (uploadSpeed < 1)
+    {
+        uploadSpeed *= 1024;
+        networkUploadSizeType = "kiB/s";
+    }
+
+    if (downloadSpeed < 1) {
+        downloadSpeed *= 1024;
+        networkDownloadSizeType = "kiB/s";
+    }
+
+    document.getElementById("upload_speed").textContent = `Upload Speed: ${uploadSpeed.toFixed(2)} ${networkUploadSizeType}`;
+    document.getElementById("download_speed").textContent = `Download Speed: ${downloadSpeed.toFixed(2)} ${networkDownloadSizeType}`;
+    
     document.getElementById("private_ip").textContent = `Private IP: ${data.private_ip}`;
     document.getElementById("public_ip").textContent = `Public IP ${data.public_ip}`;
     

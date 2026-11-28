@@ -53,10 +53,12 @@ def getConfig():
 
 @app.get("/monitor")
 def monitor():
+    global old_net
     RAM_FREE, RAM_TOTAL, RAM_USED = getRAM()
     DISK_FREE, DISK_PERCENT, DISK_TOTAL, DISK_USAGE = getDisk()
     SECONDS, MINUTES, HOURS = getUptime()
     NET, UPLOAD_SPEED, DOWNLOAD_SPEED = getNetwork(old_net,5)
+    old_net = NET
 
     return {
         "ram_free": f"{RAM_FREE:.2f}",
