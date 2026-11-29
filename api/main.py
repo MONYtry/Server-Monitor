@@ -15,10 +15,6 @@ load_dotenv()
 BACKEND_URL = os.getenv("BACKEND_URL")
 FRONTEND_URL = os.getenv("FRONTEND_URL")
 
-# Erstellung der API
-
-# Einstellung der API
-
 def getPrivateIP():
     hostname = socket.gethostname()
     IPAddr = socket.gethostbyname(hostname)
@@ -29,9 +25,18 @@ def getPublicIP():
     return target_ip
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    task = asyncio.create_task(collect_cpu()) 
-    yield 
-    task.cancel()
+    task_cpu = asyncio.create_task(collect_cpu()) 
+    task_ram = asyncio.create_task(collect_RAM())
+    task_disk = asyncio.create_task(collect_disk())
+    task_network = asyncio.create_task(collect_network())
+
+    yield
+    
+    task_ram.cancel()
+    task_cpu.cancel()
+    task_disk.cancel()
+    task_network.cancel()
+
 app = FastAPI(lifespan=lifespan)
 
 
@@ -91,6 +96,18 @@ def monitor():
 async def CPU():
     return cpu_history
 
+@app.get("/ram")
+async def RAM():
+    return ram_history
+
+@app.get("/disk")
+async def DISK():
+    return disk_history
+
+@app.get("/network")
+async def DISK():
+    return network_history
+
 
 cpu_history = []
 waitTimeInSeconds = 1
@@ -111,4 +128,53 @@ async def collect_cpu():
         if (len(cpu_history) > maxHistoryLength):
             cpu_history.pop(0)
             
+        await asyncio.sleep(waitTimeInSeconds)
+
+
+ram_history = []
+async def collect_RAM():
+    while True:
+        # Beobachtet für 1 Sekunden
+        ram = psutil.virtual_memory().percent
+
+        ram_history.append({
+            "ram": ram, 
+            "timestamp": time.time()
+        })
+
+        # Letzen x punkte delete
+        if (len(ram_history) > maxHistoryLength):
+            ram_history.pop(0)
+            
+        await asyncio.sleep(waitTimeInSeconds)
+
+disk_history = []
+async def collect_disk():
+    while True:
+        disk = psutil.disk_usage("/").percent
+
+        disk_history.append({
+            "disk": disk, 
+            "timestamp": time.time()
+        })
+
+        # Letzen x punkte delete
+        if (len(disk_history) > maxHistoryLength):
+            disk_history.pop(0)
+            
+        await asyncio.sleep(waitTimeInSeconds)
+
+network_history = []
+async def collect_network():
+    while True: 
+        NET, UPLOAD_SPEED, DOWNLOAD_SPEED = NET, UPLOAD_SPEED, DOWNLOAD_SPEED = getNetwork(old_net,5)
+        network_history.append({
+            "upload": UPLOAD_SPEED,
+            "download": DOWNLOAD_SPEED,
+            "timestamp": time.time()
+        })
+         # Letzen x punkte delete
+        if (len(network_history) > maxHistoryLength):
+            disk_history.pop(0)
+                    
         await asyncio.sleep(waitTimeInSeconds)
