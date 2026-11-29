@@ -4,30 +4,29 @@ from dotenv import load_dotenv
 import os
 from requests import get
 from config import Small_RAM_Usage,Medium_RAM_Usage,High_RAM_Usage,Critical_RAM_Usage
+from Server.network import getPrivateIP
 from Server.overview import getDisk, getNetwork,getRAM,getUptime,getCPU
-import socket
 import psutil
 import asyncio
 import time
 from contextlib import asynccontextmanager
 
+
 load_dotenv()
 BACKEND_URL = os.getenv("BACKEND_URL")
 FRONTEND_URL = os.getenv("FRONTEND_URL")
 
-def getPrivateIP():
-    hostname = socket.gethostname()
-    IPAddr = socket.gethostbyname(hostname)
-    return IPAddr
+
 
 def getPublicIP():
     target_ip = get('https://api.ipify.org').text
     return target_ip
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    task_cpu = asyncio.create_task(collect_cpu()) 
-    task_ram = asyncio.create_task(collect_RAM())
-    task_disk = asyncio.create_task(collect_disk())
+    task_cpu = asyncio.create_task(collect_thing(cpu_history,"cpu")) 
+    task_ram = asyncio.create_task(collect_thing(ram_history,"ram"))
+    task_disk = asyncio.create_task(collect_thing(disk_history,"disk"))
     task_network = asyncio.create_task(collect_network())
 
     yield
@@ -113,6 +112,28 @@ cpu_history = []
 waitTimeInSeconds = 1
 timeToSpectate = 1
 maxHistoryLength = 5
+
+
+async def collect_thing(array,stringData):
+    while True:
+        data = None
+        if (stringData == "cpu"):
+            data = psutil.cpu_percent(interval=None)
+        elif (stringData == "ram"):
+            data = psutil.virtual_memory().percent
+        elif (stringData == "disk"):
+            data = psutil.disk_usage("/").percent
+        
+        array.append({
+            str(stringData): data, 
+            "timestamp": time.time()
+        })
+
+        # Letzen x punkte delete
+        if (len(array) > maxHistoryLength):
+            array.pop(0)
+            
+        await asyncio.sleep(waitTimeInSeconds)
 
 async def collect_cpu():
     while True:

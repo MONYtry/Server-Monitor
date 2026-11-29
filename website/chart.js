@@ -115,21 +115,20 @@ function createChart(canvas, labels, max = 100) {
 
 
 
-
+const updateSpeed = 2;
 function startSystem()
 {
     getData("/cpu", cpuChart, ["cpu"])
-    setInterval(() => getData("/cpu", cpuChart, ["cpu"]), 1000 * 2);
+    setInterval(() => getData("/cpu", cpuChart, ["cpu"]), 1000 * updateSpeed);
 
     getData("/ram", ramChart, ["ram"])
-    setInterval(() => getData("/ram", ramChart, ["ram"]), 1000 * 2);
-
+    setInterval(() => getData("/ram", ramChart, ["ram"]), 1000 * updateSpeed);
 
     getData("/disk", diskChart, ["disk"])
-    setInterval(() => getData("/disk", diskChart, ["disk"]), 1000 * 2);
+    setInterval(() => getData("/disk", diskChart, ["disk"]), 1000 * updateSpeed);
 
     getData("/network", networkChart, ["upload", "download"])
-    setInterval(() => getData("/network", networkChart, ["upload", "download"]), 1000 * 2);
+    setInterval(() => getData("/network", networkChart, ["upload", "download"]), 1000 * updateSpeed);
 }
 
 startSystem();

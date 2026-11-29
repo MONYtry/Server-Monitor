@@ -9,6 +9,12 @@ import psutil
 import time
 import os
 
+from .network import getNetwork
+from .gpu import getRAM
+from .cpu import getCPU
+from .disk import getDisk
+from .other import getUptime
+
 RefreshTime = 5
 RefreshCount = 0
 
@@ -16,48 +22,6 @@ RED = "\033[91m"
 GREEN = "\033[92m"
 WHITE = "\033[0m"  
 
-
-def getRAM():
-    RAM = psutil.virtual_memory()
-
-    RAM_TOTAL = RAM.total / (1024**3)
-    RAM_USED = RAM.used / (1024**3)
-    RAM_FREE = RAM.available / (1024**3)
-    
-    return RAM_FREE, RAM_TOTAL, RAM_USED
-
-
-def getDisk():
-    DISK = psutil.disk_usage("/")
-
-    DISK_USAGE = DISK.used / (1024**3)
-    DISK_FREE = DISK.free / (1024**3)
-    DISK_TOTAL = DISK.total / (1024**3)
-    DISK_PERCENT = DISK.percent
-    return DISK_FREE, DISK_PERCENT, DISK_TOTAL, DISK_USAGE
-
-def getUptime():
-    UPTIME = time.time() - psutil.boot_time()
-
-    HOURS = int(UPTIME // 3600)
-    MINUTES = int((UPTIME % 3600) // 60)
-    SECONDS = int(UPTIME % 60)
-
-    return SECONDS, MINUTES, HOURS
-
-def getNetwork(old_net, refresh_time):
-    NET = psutil.net_io_counters()
-    UPLOAD = (NET.bytes_sent - old_net.bytes_sent) / 1024**2
-    DOWNLOAD = (NET.bytes_recv - old_net.bytes_recv) / 1024**2
-    
-    UPLOAD_SPEED = UPLOAD / refresh_time
-    DOWNLOAD_SPEED = DOWNLOAD / refresh_time
-    
-    return NET, UPLOAD_SPEED, DOWNLOAD_SPEED
-
-def getCPU():
-    CPU_USAGE = psutil.cpu_percent()
-    return CPU_USAGE
 
 old_net = psutil.net_io_counters()
 
