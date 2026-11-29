@@ -18,7 +18,7 @@
     <div id="warnings"></div>
     
     <div class="card-list">
-        <div class="card">
+        <div class="card ram">
             <h2>RAM</h2>
             <p id="ram_free">RAM Free: </p>
             <p id="ram_used">RAM Used: </p>
@@ -28,16 +28,24 @@
             </div>
         </div>
 
-        <div class="card">
-            <h2>CPU</h2>
-            <p id="cpu_usage">CPU usage:.... </p>
+        <div class="card cpu">
             
-            <div class="progress">
-                <div id="bar_cpu" class="progress-bar green"></div>
+            <div class="links">
+                <h2>CPU</h2>
+                <p id="cpu_usage">CPU usage:.... </p>
+                <div class="progress">
+                    <div id="bar_cpu" class="progress-bar green"></div>
+                </div>
+            </div>
+
+            <div class="rechts">
+                <div class="chart-container">
+                    <canvas id="myChart"></canvas>
+                </div>
             </div>
         </div>
 
-        <div class="card">
+        <div class="card disk">
             <h2>DISK</h2>
             <p id="disk_free">Disk Free: </p>
             <p id="disk_percent">Disk Percent: </p>
@@ -48,12 +56,9 @@
             </div>
         </div>
         
-        <div class="card">
-            <h2>UPTIME</h2>
-            <p id="uptime">Uptime Seconds: </p>
-        </div>
         
-        <div class="card">
+        
+        <div class="card network">
             <h2>NETWORK</h2>
             <p id="upload_speed">Upload Speed: </p>
             <p id="download_speed">Download Speed: </p>
@@ -61,11 +66,19 @@
             <h2>IP-Adress</h2>
             <p id="private_ip">Loading...</p>
             <p id="public_ip">Loading...</p>
-
+        </div>
+        <div class="card">
+            <h2>UPTIME</h2>
+            <p id="uptime">Uptime Seconds: </p>
         </div>
     </div>
+
     
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="index.js"></script>
+    <script src="chart.js"></script>
+
 </body>
 
 <footer>Made with ♥️ by <a href="https://github.com/MONYtry">MONY</a></footer>

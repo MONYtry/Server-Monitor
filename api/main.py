@@ -7,21 +7,17 @@ from config import Small_RAM_Usage,Medium_RAM_Usage,High_RAM_Usage,Critical_RAM_
 from Server.overview import getDisk, getNetwork,getRAM,getUptime,getCPU
 import socket
 import psutil
+import asyncio
+import time
+from contextlib import asynccontextmanager
 
 load_dotenv()
 BACKEND_URL = os.getenv("BACKEND_URL")
 FRONTEND_URL = os.getenv("FRONTEND_URL")
 
 # Erstellung der API
-app = FastAPI()
 
 # Einstellung der API
-app.add_middleware(CORSMiddleware,
-                   allow_origins=["http://127.0.0.1:5500"],
-                   allow_methods=["*"],
-                   allow_headers=["*"],
-                   allow_credentials=True)
-
 
 def getPrivateIP():
     hostname = socket.gethostname()
@@ -31,10 +27,25 @@ def getPrivateIP():
 def getPublicIP():
     target_ip = get('https://api.ipify.org').text
     return target_ip
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    task = asyncio.create_task(collect_cpu()) 
+    yield 
+    task.cancel()
+app = FastAPI(lifespan=lifespan)
+
+
+
+app.add_middleware(CORSMiddleware,
+                   allow_origins=["http://127.0.0.1:5500"],
+                   allow_methods=["*"],
+                   allow_headers=["*"],
+                   allow_credentials=True)
+
 
 @app.get("/")
 def home():
-    return {"message": "API läufteee"}
+    return {"message": "API läuft. Made by MONY (https://github.com/monytry)"}
 
 @app.get("/home")
 def home():
@@ -76,3 +87,28 @@ def monitor():
         "cpu_usage": f"{getCPU()}"
     }
 
+@app.get("/cpu")
+async def CPU():
+    return cpu_history
+
+
+cpu_history = []
+waitTimeInSeconds = 1
+timeToSpectate = 1
+maxHistoryLength = 14
+
+async def collect_cpu():
+    while True:
+        # Beobachtet für 1 Sekunden
+        cpu = psutil.cpu_percent(interval=None)
+
+        cpu_history.append({
+            "cpu": cpu, 
+            "timestamp": time.time()
+        })
+
+        # Letzen x punkte delete
+        if (len(cpu_history) > maxHistoryLength):
+            cpu_history.pop(0)
+            
+        await asyncio.sleep(waitTimeInSeconds)

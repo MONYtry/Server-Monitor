@@ -1,6 +1,6 @@
 const monitor = "/monitor";
 const config = "/config";
-const apiBase = "http://192.168.178.117:8000";
+const apiBase = "http://127.0.0.1:8000";
 
 
 let messages = [];
