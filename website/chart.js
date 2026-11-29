@@ -1,17 +1,21 @@
-async function getCPU() {
+async function getData(path,chart, values)
+{
     try {
-        const response = await fetch(apiBase + "/cpu");
+        const response = await fetch(apiBase + path);
         if (!response.ok)
             throw new Error("HTTP: " + response.status);
 
-        result = await response.json();
-        
-        let time = []
-        let cpuData = []
+        const result = await response.json();
 
+        let time = [];
+        let data = [];
+
+        for (let j = 0; j < values.length; j++)
+            data.push([]);
+        
+        
         // Geht durch alle Einträge der erhaltenen CPU-Liste
-        for (let i = 0; i < result.length; i++)
-        {
+        for (let i = 0; i < result.length; i++) {
             // Erstellung eines neuem Datums-Objekt
             // Es wird mit Long-Werten gearbeitet
             let date = new Date(result[i].timestamp * 1000);
@@ -19,130 +23,34 @@ async function getCPU() {
             // Fügt in das Zeit-Array die erstellte Zeit 
             time.push(date.getHours() + ":" + date.getMinutes() + ":" + date.getSeconds())
             
-            // Packt in das CPU-Array die CPU Werte
-            cpuData.push(result[i].cpu);
+            for (let x = 0; x < values.length; x++)
+                data[x].push(result[i][values[x]])
+         
         }
         // Setzt es final in den Chart
-        cpuChart.data.labels = time;
-        cpuChart.data.datasets[0].data = cpuData;
-        
-        // Updated den Chart
-        cpuChart.update();
-    } catch (error) {
-        console.error("Fetch-Fehler:", error);
-    }
-}
+        chart.data.labels = time;
 
-async function getRamUsage() 
-{
-    try {
-        const response = await fetch(apiBase + "/ram");
-        if (!response.ok)
-            throw new Error("HTTP: " + response.status);
+        for (let z = 0; z < values.length; z++) 
+        {
+            // Verhindert Null-Referencen
+            if (!chart.data.datasets[z]) {
+                console.error("Dataset fehlt:", z);
+                continue;
+            }
 
-        result = await response.json();
-
-        let time = []
-        let ramData = []
-
-        // Geht durch alle Einträge der erhaltenen CPU-Liste
-        for (let i = 0; i < result.length; i++) {
-            // Erstellung eines neuem Datums-Objekt
-            // Es wird mit Long-Werten gearbeitet
-            let date = new Date(result[i].timestamp * 1000);
-
-            // Fügt in das Zeit-Array die erstellte Zeit 
-            time.push(date.getHours() + ":" + date.getMinutes() + ":" + date.getSeconds())
-
-            // Packt in das CPU-Array die CPU Werte
-            ramData.push(result[i].ram);
+            chart.data.datasets[z].data = data[z];
         }
-        // Setzt es final in den Chart
-        ramChart.data.labels = time;
-        ramChart.data.datasets[0].data = ramData;
 
         // Updated den Chart
-        ramChart.update();
-    } catch (error) {
+        chart.update();
+    } 
+    catch (error) 
+    {
         console.error("Fetch-Fehler:", error);
-    }
-    
+    }   
 }
 
 
-async function getDiskUsage() {
-    try {
-        const response = await fetch(apiBase + "/disk");
-        if (!response.ok)
-            throw new Error("HTTP: " + response.status);
-
-        result = await response.json();
-
-        let time = []
-        let diskData = []
-
-        // Geht durch alle Einträge der erhaltenen CPU-Liste
-        for (let i = 0; i < result.length; i++) {
-            // Erstellung eines neuem Datums-Objekt
-            // Es wird mit Long-Werten gearbeitet
-            let date = new Date(result[i].timestamp * 1000);
-
-            // Fügt in das Zeit-Array die erstellte Zeit 
-            time.push(date.getHours() + ":" + date.getMinutes() + ":" + date.getSeconds())
-
-            // Packt in das CPU-Array die CPU Werte
-            diskData.push(result[i].disk);
-        }
-        // Setzt es final in den Chart
-        diskChart.data.labels = time;
-        diskChart.data.datasets[0].data = diskData;
-
-        // Updated den Chart
-        diskChart.update();
-    } catch (error) {
-        console.error("Fetch-Fehler:", error);
-    }
-}
-
-
-async function getNetworkUsage() {
-    try {
-        const response = await fetch(apiBase + "/network");
-        if (!response.ok)
-            throw new Error("HTTP: " + response.status);
-
-        result = await response.json();
-
-        let time = []
-        let networkUploadData = []
-        let networkDownloadData = []
-
-
-        // Geht durch alle Einträge der erhaltenen CPU-Liste
-        for (let i = 0; i < result.length; i++) {
-            // Erstellung eines neuem Datums-Objekt
-            // Es wird mit Long-Werten gearbeitet
-            let date = new Date(result[i].timestamp * 1000);
-
-            // Fügt in das Zeit-Array die erstellte Zeit 
-            time.push(date.getHours() + ":" + date.getMinutes() + ":" + date.getSeconds())
-
-            // Packt in das CPU-Array die CPU Werte
-            networkUploadData.push(result[i].upload);
-            networkDownloadData.push(result[i].download);
-        }
-        // Setzt es final in den Chart
-        networkChart.data.labels = time;
-        networkChart.data.datasets[0].data = networkUploadData;
-        networkChart.data.datasets[1].data = networkDownloadData;
-
-
-        // Updated den Chart
-        networkChart.update();
-    } catch (error) {
-        console.error("Fetch-Fehler:", error);
-    }
-}
 
 const ctx = document.getElementById('myChart');
 const ramCtx = document.getElementById('ramChart');
@@ -317,8 +225,20 @@ const cpuChart = new Chart(ctx, {
     }
 });
 
-getCPU();
-setInterval(getCPU, 1000);
-setInterval(getRamUsage, 1000);
-setInterval(getDiskUsage, 1000);
-setInterval(getNetworkUsage, 1000);
+function startSystem()
+{
+    getData("/cpu", cpuChart, ["cpu"])
+    setInterval(() => getData("/cpu", cpuChart, ["cpu"]), 1000 * 30);
+
+    getData("/ram", ramChart, ["ram"])
+    setInterval(() => getData("/ram", ramChart, ["ram"]), 1000 * 30);
+
+
+    getData("/disk", diskChart, ["disk"])
+    setInterval(() => getData("/disk", diskChart, ["disk"]), 1000 * 30);
+
+    getData("/network", networkChart, ["upload", "download"])
+    setInterval(() => getData("/network", networkChart, ["upload", "download"]), 1000 * 30);
+}
+
+startSystem();

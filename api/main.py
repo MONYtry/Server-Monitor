@@ -105,14 +105,14 @@ async def DISK():
     return disk_history
 
 @app.get("/network")
-async def DISK():
+async def NETWORK():
     return network_history
 
 
 cpu_history = []
 waitTimeInSeconds = 1
 timeToSpectate = 1
-maxHistoryLength = 14
+maxHistoryLength = 5
 
 async def collect_cpu():
     while True:
@@ -168,13 +168,15 @@ network_history = []
 async def collect_network():
     while True: 
         NET, UPLOAD_SPEED, DOWNLOAD_SPEED = NET, UPLOAD_SPEED, DOWNLOAD_SPEED = getNetwork(old_net,5)
+        
         network_history.append({
             "upload": UPLOAD_SPEED,
             "download": DOWNLOAD_SPEED,
             "timestamp": time.time()
         })
+
          # Letzen x punkte delete
         if (len(network_history) > maxHistoryLength):
-            disk_history.pop(0)
+            network_history.pop(0)
                     
         await asyncio.sleep(waitTimeInSeconds)

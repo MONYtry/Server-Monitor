@@ -177,7 +177,6 @@ footer {
     background: red;
 }
 
-
 .chart-container {
     width: 100%;
     max-width: 700px;
@@ -194,7 +193,8 @@ footer {
 {
     height: 200px;
 }
-.cpu
+
+.card
 {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -202,14 +202,4 @@ footer {
 .link p {
     margin: 2px 0;
     line-height: 1.1;
-}
-.ram {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.disk {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-        
 }
