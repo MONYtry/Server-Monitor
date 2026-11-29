@@ -126,26 +126,27 @@ function displayBar(dataToCheck, bar_id, type) {
     bar.classList.remove("green", "yellow", "red");
     
     // Holt sich das Parent-Element
-    const parent = bar.parentElement;
+    const card = bar.closest(".card");
+    card.classList.remove("card-normal", "card-warning", "card-critical");
     
     // Alles hier ist in %-Angaben
     if (dataToCheck <= 20)
     {
         bar.classList.add("green");
-        parent.parentElement.classList.add("card-normal");
+        card.classList.add("card-normal");
         messages.push({component: type, status: "normal", value: dataToCheck });
     }
 
     else if (dataToCheck <= 40)
     {
         bar.classList.add("yellow");
-        parent.parentElement.classList.add("card-warning");
+        card.classList.add("card-warning");
         messages.push({ component: type, status: "warning", value: dataToCheck });
     }
     else
     {
         bar.classList.add("red");
-        parent.parentElement.classList.add("card-critical");
+        card.classList.add("card-critical");
         messages.push({ component: type, status: "critical", value: dataToCheck });
     }
 
