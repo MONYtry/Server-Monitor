@@ -50,195 +50,86 @@ async function getData(path,chart, values)
     }   
 }
 
-
-
-const ctx = document.getElementById('myChart');
+const cpuCtx = document.getElementById("cpuChart");
 const ramCtx = document.getElementById('ramChart');
 const diskCtx = document.getElementById('diskChart');
 const networkCtx = document.getElementById('networkChart');
 
+var AllCtx = [cpuCtx, ramCtx, diskCtx, networkCtx]
+for (let i = 0; i < AllCtx.length; i++)
+{
+    if (AllCtx[i] == null)
+    {
+        console.error("Es wurde bei [#" + i +"] kein CTX gefunden!");
+        continue;
+    }
+}
 
 
-const diskChart = new Chart(diskCtx, {
-    type: "line",
-    data: {
-        labels: [],
-        datasets: [{
-            label: "DISK Usage (%)",
-            data: [],
-            borderColor: "#3b82f6",
-            backgroundColor: "rgba(59,130,246,0.15)",
-            fill: true,
-            tension: 0.3,
-            borderWidth: 2
-        }]
-    },
-    options: {
-        responsive: true,
+const cpuChart = createChart(cpuCtx, ["CPU Usage (%)"]);
+const ramChart = createChart(ramCtx, ["RAM Usage (%)"]);
+const diskChart = createChart(diskCtx, ["DISK Usage (%)"]);
+const networkChart = createChart(networkCtx, ["Network-Upload (MiB/s)", "Network-Download (MiB/s)"],null);
 
-        animations: {
-            y: {
-                easing: "easeInOutElastic",
-                from: (ctx) => {
-                    if (ctx.type === "data") {
-                        if (ctx.mode === "default" && !ctx.dropped) {
+
+function createChart(canvas, labels, max = 100) {
+    return new Chart(canvas, {
+        type: "line",
+        data: {
+            labels: [],
+            // Damit Pro Eintrag des Arrays ein eigener Data-Set erstellt wird
+            datasets: labels.map((label,index) => ({
+                label: label,
+                data: [],
+                borderColor: index == 0 ? "#3b82f6" : "#f63b3b",
+                backgroundColor: index == 0 ? "rgba(59,130,246,0.15)" : "rgba(246,59,59,0.15)",
+                fill: true,
+                tension: 0.3,
+                borderWidth: 2
+            }))
+        },
+        options: {
+            responsive: true,
+            animations: {
+                y: {
+                    easing: "easeInOutElastic",
+                    from: (ctx) => {
+                        if (ctx.type === "data" && ctx.mode === "default" && !ctx.dropped) {
                             ctx.dropped = true;
                             return 0;
                         }
                     }
                 }
-            }
-        },
-        scales: {
-            y: {
-                beginAtZero: true,
-                max: 100
-            }
-        }
-    }
-});
-
-
-const networkChart = new Chart(networkCtx, {
-    type: "line",
-    data: {
-        labels: [],
-        datasets: [{
-            label: "Network Upload Usage (MiB/s)",
-            data: [],
-            borderColor: "#3b82f6",
-            backgroundColor: "rgba(59,130,246,0.15)",
-            fill: true,
-            tension: 0.3,
-            borderWidth: 2
-        },
-        {
-            label: "Network Download Usage (MiB/s)",
-            data: [],
-            borderColor: "#f63b3b",
-            backgroundColor: "rgba(59,130,246,0.15)",
-            fill: true,
-            tension: 0.3,
-            borderWidth: 2
-            }]
-    },
-    options: {
-        responsive: true,
-
-        animations: {
-            y: {
-                easing: "easeInOutElastic",
-                from: (ctx) => {
-                    if (ctx.type === "data") {
-                        if (ctx.mode === "default" && !ctx.dropped) {
-                            ctx.dropped = true;
-                            return 0;
-                        }
-                    }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ...(max !== null && { max })
                 }
             }
-        },
-        scales: {
-            y: {
-                beginAtZero: true,
-                max: 100
-            }
         }
-    }
-});
+    });
+}
 
-const ramChart = new Chart(ramCtx, {
-    type: "line",
-    data: {
-        labels: [],
-        datasets: [{
-            label: "Ram Usage (%)",
-            data: [],
-            borderColor: "#3b82f6",
-            backgroundColor: "rgba(59,130,246,0.15)",
-            fill: true,
-            tension: 0.3,
-            borderWidth: 2
-        }]
-    },
-    options: {
-        responsive: true,
 
-        animations: {
-            y: {
-                easing: "easeInOutElastic",
-                from: (ctx) => {
-                    if (ctx.type === "data") {
-                        if (ctx.mode === "default" && !ctx.dropped) {
-                            ctx.dropped = true;
-                            return 0;
-                        }
-                    }
-                }
-            }
-        },
-        scales: {
-            y: {
-                beginAtZero: true,
-                max: 100
-            }
-        }
-    }
-});
 
-const cpuChart = new Chart(ctx, {
-    type: "line",
-    data: {
-        labels: [],
-        datasets: [{
-            label: "CPU Usage (%)",
-            data: [],
-            borderColor: "#3b82f6",
-            backgroundColor: "rgba(59,130,246,0.15)",
-            fill: true,
-            tension: 0.3,
-            borderWidth: 2
-        }]
-    },
-    options: {
-        responsive: true,
 
-        animations: {
-            y: {
-                easing: "easeInOutElastic",
-                from: (ctx) => {
-                    if (ctx.type === "data") {
-                        if (ctx.mode === "default" && !ctx.dropped) {
-                            ctx.dropped = true;
-                            return 0;
-                        }
-                    }
-                }
-            }
-        },
-        scales: {
-            y: {
-                beginAtZero: true,
-                max: 100
-            }
-        }
-    }
-});
+
 
 function startSystem()
 {
     getData("/cpu", cpuChart, ["cpu"])
-    setInterval(() => getData("/cpu", cpuChart, ["cpu"]), 1000 * 30);
+    setInterval(() => getData("/cpu", cpuChart, ["cpu"]), 1000 * 2);
 
     getData("/ram", ramChart, ["ram"])
-    setInterval(() => getData("/ram", ramChart, ["ram"]), 1000 * 30);
+    setInterval(() => getData("/ram", ramChart, ["ram"]), 1000 * 2);
 
 
     getData("/disk", diskChart, ["disk"])
-    setInterval(() => getData("/disk", diskChart, ["disk"]), 1000 * 30);
+    setInterval(() => getData("/disk", diskChart, ["disk"]), 1000 * 2);
 
     getData("/network", networkChart, ["upload", "download"])
-    setInterval(() => getData("/network", networkChart, ["upload", "download"]), 1000 * 30);
+    setInterval(() => getData("/network", networkChart, ["upload", "download"]), 1000 * 2);
 }
 
 startSystem();

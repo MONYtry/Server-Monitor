@@ -178,4 +178,4 @@ function notLoaded()
 }
 
 getData();
-setInterval(getData, 5000);
+setInterval(getData, 2000);
