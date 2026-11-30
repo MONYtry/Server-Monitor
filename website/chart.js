@@ -118,29 +118,28 @@ function createChart(canvas, labels, max = 100) {
 
 import { refreshTime } from "./timeSwitch.js";
 
-let interval;
-let interval2;
-let interval3;
-let interval4;
+let interval = [];
+
 
 export function startSystem()
 {
-    clearInterval(interval);
-    clearInterval(interval2);
-    clearInterval(interval3);
-    clearInterval(interval4);
+    for (let i = 0; i < interval.length; i++)
+    {
+        clearInterval(interval[i]);
+    }
+    
 
     getData("/cpu", cpuChart, ["cpu"])
-    interval = setInterval(() => getData("/cpu", cpuChart, ["cpu"]), 1000 * refreshTime);
+    interval.push(setInterval(() => getData("/cpu", cpuChart, ["cpu"]), 1000 * refreshTime));
 
     getData("/ram", ramChart, ["ram"])
-    interval2 = setInterval(() => getData("/ram", ramChart, ["ram"]), 1000 * refreshTime);
+    interval.push(setInterval(() => getData("/ram", ramChart, ["ram"]), 1000 * refreshTime));
 
     getData("/disk", diskChart, ["disk"])
-    interval3 = setInterval(() => getData("/disk", diskChart, ["disk"]), 1000 * refreshTime);
+    interval.push(setInterval(() => getData("/disk", diskChart, ["disk"]), 1000 * refreshTime));
 
     getData("/network", networkChart, ["upload", "download"])
-    interval4 = setInterval(() => getData("/network", networkChart, ["upload", "download"]), 1000 * refreshTime);
+    interval.push(setInterval(() => getData("/network", networkChart, ["upload", "download"]), 1000 * refreshTime));
 }
 
 startSystem();

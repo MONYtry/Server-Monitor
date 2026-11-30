@@ -57,14 +57,6 @@ def home():
 
 old_net = psutil.net_io_counters()
 
-@app.get("/config")
-def getConfig():
-    return {
-        "small_ram_usage": f"{Small_RAM_Usage:.2f}",
-        "medium_ram_usage": f"{Medium_RAM_Usage:.2f}",
-        "high_ram_usage": f"{High_RAM_Usage:.2f}",
-        "critical_ram_usage": f"{Critical_RAM_Usage:.2f}"
-    }
 
 @app.get("/monitor")
 def monitor():

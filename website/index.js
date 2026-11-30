@@ -1,7 +1,5 @@
-
-
 const monitor = "/monitor";
-const config = "/config";
+
 // Nutzung von export damit man es cross-files usen kann!
 export const apiBase = "http://192.168.178.117:8000";
 
@@ -35,13 +33,6 @@ async function getData() {
 
         notLoaded();
     }
-}
-
-async function setStatus(statusText, color) {
-    const status = document.getElementById("status");
-
-    status.style.color = color;
-    status.textContent = statusText   
 }
 
 
@@ -91,24 +82,6 @@ async function setValues(data) {
     // CPU
     document.getElementById("cpu_usage").textContent =  `CPU Usage: ${data.cpu_usage}%`;
 }
-
-async function getConfig() {
-    try {
-        const response = await fetch(apiBase + config);
-
-        if (!response.ok) {
-            throw new Error("HTTP Error: " + response.status);
-        }
-
-        const result = await response.json();
-        return result;
-
-    } catch (error) {
-        console.error("Fetch-Fehler:", error);
-        return null;
-    }
-}
-
 
 
 
