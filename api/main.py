@@ -6,11 +6,12 @@ from requests import get
 from config import Small_RAM_Usage,Medium_RAM_Usage,High_RAM_Usage,Critical_RAM_Usage
 from Server.network import getPrivateIP
 from Server.overview import getDisk, getNetwork,getRAM,getUptime,getCPU
+from Server.processTable import Report,process_cpu
 import psutil
 import asyncio
 import time
 from contextlib import asynccontextmanager
-
+from Server.processTable import collect_process_cpu
 
 load_dotenv()
 BACKEND_URL = os.getenv("BACKEND_URL")
@@ -28,6 +29,7 @@ async def lifespan(app: FastAPI):
     task_ram = asyncio.create_task(collect_thing(ram_history,"ram"))
     task_disk = asyncio.create_task(collect_thing(disk_history,"disk"))
     task_network = asyncio.create_task(collect_network())
+    task_process = asyncio.create_task(collect_process_cpu())
 
     yield
     
@@ -35,6 +37,7 @@ async def lifespan(app: FastAPI):
     task_cpu.cancel()
     task_disk.cancel()
     task_network.cancel()
+    task_process.cancel()
 
 app = FastAPI(lifespan=lifespan)
 
@@ -57,6 +60,11 @@ def home():
 
 old_net = psutil.net_io_counters()
 
+@app.get("/processes")
+def showProcesses():
+    return {
+        "list": Report()
+    }
 
 @app.get("/monitor")
 def monitor():
