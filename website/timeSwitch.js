@@ -25,7 +25,7 @@ window.toggleTimeSwitch = function()
     if (refreshTime == null)
         return;
 
-    button.textContent = refreshTime;
+    button.textContent = "Refresh Time: " + refreshTime + "second(s)";
     startSystem();
     startDataDisplay();
 
