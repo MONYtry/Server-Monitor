@@ -18,7 +18,7 @@ window.toggleTimeSwitch = function()
 
     currentIndex++;
     // Falls über das Limit geht, reset
-    if (currentIndex > allRefreshTime.length)
+    if (currentIndex >= allRefreshTime.length)
         currentIndex = 0;
 
     refreshTime = allRefreshTime[currentIndex];
