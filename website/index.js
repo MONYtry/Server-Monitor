@@ -1,7 +1,9 @@
+
+
 const monitor = "/monitor";
 const config = "/config";
-const apiBase = "http://127.0.0.1:8000";
-
+// Nutzung von export damit man es cross-files usen kann!
+export const apiBase = "http://192.168.178.117:8000";
 
 let messages = [];
 
@@ -154,28 +156,40 @@ function displayBar(dataToCheck, bar_id, type) {
     bar.style.width = progress + "%";
 }
 
+const nothingFetched = "No data Fetched!";
+
 function notLoaded()
 {
-    document.getElementById("ram_free").textContent = `...`;
-    document.getElementById("ram_used").textContent = `...`;
+    document.getElementById("ram_free").textContent = `${nothingFetched}`;
+    document.getElementById("ram_used").textContent = `${nothingFetched}`;
 
 
-    document.getElementById("disk_free").textContent = `...`;
-    document.getElementById("disk_percent").textContent = `...`;
-    document.getElementById("disk_usage").textContent = `...`;
+    document.getElementById("disk_free").textContent = `${nothingFetched}`;
+    document.getElementById("disk_percent").textContent = `${nothingFetched}`;
+    document.getElementById("disk_usage").textContent = `${nothingFetched}`;
 
     // UPTIME
-    document.getElementById("uptime").textContent = `...`;
+    document.getElementById("uptime").textContent = `${nothingFetched}`;
 
     // NETWORK
-    document.getElementById("upload_speed").textContent = `...`;
-    document.getElementById("download_speed").textContent = `...`;
-    document.getElementById("private_ip").textContent = `...`;
-    document.getElementById("public_ip").textContent = `...`;
+    document.getElementById("upload_speed").textContent = `${nothingFetched}`;
+    document.getElementById("download_speed").textContent = `${nothingFetched}`;
+    document.getElementById("private_ip").textContent = `${nothingFetched}`;
+    document.getElementById("public_ip").textContent = `${nothingFetched}`;
 
     // CPU
-    document.getElementById("cpu_usage").textContent = `...`;
+    document.getElementById("cpu_usage").textContent = `${nothingFetched}`;
 }
 
-getData();
-setInterval(getData, 2000);
+import { refreshTime } from "./timeSwitch.js";
+
+let inverval;
+
+export function startDataDisplay()
+{
+    clearInterval(inverval);
+    getData();
+    inverval = setInterval(() => getData(), 1000 * refreshTime);
+}
+
+startDataDisplay();

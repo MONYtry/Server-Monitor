@@ -1,3 +1,6 @@
+// Importierung der apiBase-Variable von index.js
+import { apiBase } from "./index.js";
+
 async function getData(path,chart, values)
 {
     try {
@@ -113,22 +116,31 @@ function createChart(canvas, labels, max = 100) {
 
 
 
+import { refreshTime } from "./timeSwitch.js";
 
+let interval;
+let interval2;
+let interval3;
+let interval4;
 
-const updateSpeed = 2;
-function startSystem()
+export function startSystem()
 {
+    clearInterval(interval);
+    clearInterval(interval2);
+    clearInterval(interval3);
+    clearInterval(interval4);
+
     getData("/cpu", cpuChart, ["cpu"])
-    setInterval(() => getData("/cpu", cpuChart, ["cpu"]), 1000 * updateSpeed);
+    interval = setInterval(() => getData("/cpu", cpuChart, ["cpu"]), 1000 * refreshTime);
 
     getData("/ram", ramChart, ["ram"])
-    setInterval(() => getData("/ram", ramChart, ["ram"]), 1000 * updateSpeed);
+    interval2 = setInterval(() => getData("/ram", ramChart, ["ram"]), 1000 * refreshTime);
 
     getData("/disk", diskChart, ["disk"])
-    setInterval(() => getData("/disk", diskChart, ["disk"]), 1000 * updateSpeed);
+    interval3 = setInterval(() => getData("/disk", diskChart, ["disk"]), 1000 * refreshTime);
 
     getData("/network", networkChart, ["upload", "download"])
-    setInterval(() => getData("/network", networkChart, ["upload", "download"]), 1000 * updateSpeed);
+    interval4 = setInterval(() => getData("/network", networkChart, ["upload", "download"]), 1000 * refreshTime);
 }
 
 startSystem();
