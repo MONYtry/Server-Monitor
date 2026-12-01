@@ -253,3 +253,10 @@ footer {
     flex: 0 0 auto;
     align-self: flex-start;
 }
+
+#process-list{
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    max-width: 300px;
+    gap: 20px;
+}

@@ -3,7 +3,7 @@ import { startDataDisplay } from "./index.js";
 
 
 const allRefreshTime = ["1","2","30","60"];
-export var refreshTime = "1";
+export var refreshTime = "2";
 var currentIndex = 0;
 
 window.toggleTimeSwitch = function()
