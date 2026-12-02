@@ -142,4 +142,4 @@ export function startSystem()
     interval.push(setInterval(() => getData("/network", networkChart, ["upload", "download"]), 1000 * refreshTime));
 }
 
-startSystem();
+//startSystem();

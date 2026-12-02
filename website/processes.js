@@ -7,9 +7,7 @@ async function getData() {
 
         const result = await response.json();
         
-        console.log("EEEEEEEE");
         console.log(result);
-        console.log("EEEEEEEE");
         
         const list = document.getElementById("process-list");
         if (!list)
@@ -54,4 +52,4 @@ function closeProcess()
     console.log("---- ReadMe ----");
 }
 
-setInterval(getData, 1000);
+setInterval(getData, 1000 * 5);
