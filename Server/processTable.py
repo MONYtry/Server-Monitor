@@ -77,19 +77,6 @@ async def collect_process_cpu():
                 process_objects.pop(pid, None)
                 process_cpu.pop(pid, None)
 
-
-
-
-
-
-
-
-
-
-
-
-
-
 def getRamUsage(p):
     einheit = "MB"
 
